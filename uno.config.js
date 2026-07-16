@@ -60,6 +60,7 @@ export default defineConfig({
     'i-ri-phone-line',
     'i-ri-map-pin-2-line',
     'i-ri-arrow-right-line',
+    'i-ri-download-line',
     'i-ri-external-link-line',
     'i-ri-twitter-fill',
     'i-ri-instagram-fill',

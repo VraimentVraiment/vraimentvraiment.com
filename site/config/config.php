@@ -2,6 +2,7 @@
 
 /** phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols */
 
+use Kirby\Filesystem\Dir;
 use Kirby\Uuid\Uuid;
 
 return [
@@ -137,13 +138,37 @@ return [
   },
 
   'hooks' => [
+
+    // Purge the published media folder, otherwise unpublished files stay
+    // served statically and reachable by direct URL. Kirby regenerates it.
+    'page.delete:after' => function (bool $status, Kirby\Cms\Page $page) {
+      Dir::remove($page->mediaRoot());
+    },
+    'page.changeStatus:after' => function (Kirby\Cms\Page $newPage, Kirby\Cms\Page $oldPage) {
+      if ($newPage->status() !== 'listed' && $newPage->status() !== 'unlisted') {
+        Dir::remove($newPage->mediaRoot());
+      }
+    },
+    'file.delete:after' => function (bool $status, Kirby\Cms\File $file) {
+      Dir::remove(dirname($file->mediaRoot()));
+    },
+
     'kirbytext:before' => function ($text) {
+      if (!function_exists('isFileLink')) {
+        function isFileLink($href)
+        {
+          return (bool) preg_match('#^(/@/file/|file://)#', $href);
+        }
+      }
+
       // Function to determine link type and return appropriate icon class
       if (!function_exists('getLinkIconClass')) {
         function getLinkIconClass($href, $isGeo)
         {
           if ($isGeo) {
             return 'i-ri-map-pin-2-line';
+          } elseif (isFileLink($href)) {
+            return 'i-ri-download-line';
           } elseif (preg_match('/^mailto:/', $href)) {
             return 'i-ri-mail-line';
           } elseif (preg_match('/^https?:\/\//', $href)) {
@@ -158,11 +183,27 @@ return [
 
       // Insert icon into anchor tags
       $text = preg_replace_callback('/<a\s+([^>]*href="([^"]+)"[^>]*)>(.*?)<\/a>/', function ($matches) {
-        $isGeo = preg_match('/data-isgeo="true"/', $matches[1]);
-        $iconClass = 'link__icon ' . getLinkIconClass($matches[2], $isGeo);
+        $attrs = $matches[1];
+        $href = $matches[2];
+        $isGeo = preg_match('/data-isgeo="true"/', $attrs);
+        $iconClass = 'link__icon ' . getLinkIconClass($href, $isGeo);
         $icon = Html::span('', ['class' => $iconClass]);
         $linkText = Html::span([$matches[3]], ['class' => 'link__text']);
-        return '<a ' . $matches[1] . '>' . $linkText . $icon . '</a>';
+
+        // File links 302 to the media URL; without this they blank the tab.
+        if (isFileLink($href)) {
+          if (!preg_match('/\bdownload\b/', $attrs)) {
+            $attrs .= ' download';
+          }
+          if (!preg_match('/\btarget=/', $attrs)) {
+            $attrs .= ' target="_blank"';
+          }
+          if (!preg_match('/\brel=/', $attrs)) {
+            $attrs .= ' rel="noopener"';
+          }
+        }
+
+        return '<a ' . $attrs . '>' . $linkText . $icon . '</a>';
       }, $text);
 
       return $text;
