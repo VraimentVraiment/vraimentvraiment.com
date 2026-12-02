@@ -12,12 +12,10 @@ return [
 
   'smartypants' => true,
 
-  'tobimori.seo' => [
+  'shallowred.meta' => [
     'canonicalBase' => 'https://vraimentvraiment.com',
-    'lang' => 'fr_FR',
-    'sitemap' => [
-      'excludeTemplates' => ['human', 'resource'],
-    ],
+    'locale' => 'fr_FR',
+    'sitemap.excludeTemplates' => ['human', 'resource'],
     'robots.content' => "User-agent: *\nAllow: /\nDisallow: /panel",
   ],
 

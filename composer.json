@@ -24,7 +24,7 @@
     "afbora/kirby-loader": "^2.2",
     "afbora/kirby-minify-html": "^2.1",
     "arnoson/kirby-vite": "^5.3.1",
-    "getkirby/cms": ">=4.4.1",
+    "getkirby/cms": "^5.0",
     "getkirby/staticache": "^1.0.3",
     "lukaskleinschmidt/kirby-snippet-controller": "^2.2",
     "microman/kirby-column-blocks": "^1.1.1",
@@ -37,7 +37,7 @@
     "shallowred/kirby-social-media": "^0.1.0",
     "shallowred/kirby-tags": "^0.1.0",
     "sylvainjule/matomo": "^2.0.1",
-    "tobimori/kirby-seo": "^1.1.2"
+    "shallowred/kirby-meta": "^0.1"
   },
   "require-dev": {
     "squizlabs/php_codesniffer": "^3.10.3"
@@ -51,5 +51,10 @@
   "extra": {
     "kirby-cms-path": false,
     "kirby-plugin-path": "storage/plugins"
-  }
+  },
+  "repositories": [{
+    "name": "kirby-meta",
+    "type": "vcs",
+    "url": "https://github.com/ShallowRed/kirby-meta"
+  }]
 }
